@@ -2,16 +2,16 @@
 //  FinderaApp.swift
 //  Findera
 //
-//  Created by LI on 2026/12/10.
-//
 
 import SwiftUI
 
 @main
 struct FinderaApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
     var body: some Scene {
-        WindowGroup {
-            ContentView()
+        Settings {
+            SettingsView(settings: .shared)
         }
     }
 }
