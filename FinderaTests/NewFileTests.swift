@@ -8,10 +8,11 @@ import Testing
 @testable import Findera
 
 struct NewFileNameTests {
-    @Test func theFirstNameIsTheDefault() throws {
+    @Test func theFirstNameIsTheDefaultWithoutCreatingAFile() throws {
         let temp = try TempFolder()
         defer { temp.remove() }
         #expect(NewFileName.uniqueName(in: temp.root) == "Undefined.txt")
+        #expect(try FileManager.default.contentsOfDirectory(atPath: temp.root.path).isEmpty)
     }
 
     @Test func namesIncreaseUntilOneIsFree() throws {
@@ -23,21 +24,27 @@ struct NewFileNameTests {
     }
 
     @Test func whitespaceAroundTheNameIsTrimmed() throws {
-        #expect(try NewFileName.validate("  Notes.md \n", current: "Undefined.txt", in: URL(fileURLWithPath: "/tmp")) == "Notes.md")
+        let temp = try TempFolder()
+        defer { temp.remove() }
+        #expect(try NewFileName.validate("  Notes.md \n", in: temp.root) == "Notes.md")
     }
 
-    @Test func emptyNamesAreRejected() {
+    @Test func emptyNamesAreRejected() throws {
+        let temp = try TempFolder()
+        defer { temp.remove() }
         #expect(throws: NewFileName.ValidationError.empty) {
-            try NewFileName.validate("   ", current: "Undefined.txt", in: URL(fileURLWithPath: "/tmp"))
+            try NewFileName.validate("   ", in: temp.root)
         }
     }
 
-    @Test func colonsAndSlashesAreRejected() {
+    @Test func colonsAndSlashesAreRejected() throws {
+        let temp = try TempFolder()
+        defer { temp.remove() }
         #expect(throws: NewFileName.ValidationError.colon) {
-            try NewFileName.validate("a:b.txt", current: "Undefined.txt", in: URL(fileURLWithPath: "/tmp"))
+            try NewFileName.validate("a:b.txt", in: temp.root)
         }
         #expect(throws: NewFileName.ValidationError.slash) {
-            try NewFileName.validate("a/b.txt", current: "Undefined.txt", in: URL(fileURLWithPath: "/tmp"))
+            try NewFileName.validate("a/b.txt", in: temp.root)
         }
     }
 
@@ -45,57 +52,58 @@ struct NewFileNameTests {
         let temp = try TempFolder()
         defer { temp.remove() }
         _ = try temp.file("Taken.txt")
+        _ = try temp.file("Undefined.txt")
         #expect(throws: NewFileName.ValidationError.exists) {
-            try NewFileName.validate("Taken.txt", current: "Undefined.txt", in: temp.root)
+            try NewFileName.validate("Taken.txt", in: temp.root)
         }
-    }
-
-    @Test func theUnchangedNameIsAlwaysAccepted() throws {
-        let temp = try TempFolder()
-        defer { temp.remove() }
-        let file = try temp.file("Undefined.txt")
-        #expect(try NewFileName.validate("Undefined.txt", current: "Undefined.txt", in: temp.root) == "Undefined.txt")
-        _ = file
+        #expect(throws: NewFileName.ValidationError.exists) {
+            try NewFileName.validate("Undefined.txt", in: temp.root)
+        }
     }
 }
 
 struct NewFileServiceTests {
-    @Test func createsAnEmptyFileWithTheDefaultName() throws {
+    @Test func createsAnEmptyFileWithTheSpecifiedName() throws {
         let temp = try TempFolder()
         defer { temp.remove() }
-        let file = try NewFileService.createFile(in: temp.root)
-        #expect(file.lastPathComponent == "Undefined.txt")
+        let file = try NewFileService.createFile(named: "Notes.md", in: temp.root)
+        #expect(file.lastPathComponent == "Notes.md")
         #expect(try Data(contentsOf: file).isEmpty)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: temp.root.path) == ["Notes.md"])
+    }
+
+    @Test func trimsWhitespaceWhenCreating() throws {
+        let temp = try TempFolder()
+        defer { temp.remove() }
+        let file = try NewFileService.createFile(named: "  Notes.md \n", in: temp.root)
+        #expect(file.lastPathComponent == "Notes.md")
+        #expect(FileManager.default.fileExists(atPath: file.path))
     }
 
     @Test func neverOverwritesAnExistingFile() throws {
         let temp = try TempFolder()
         defer { temp.remove() }
-        let existing = try temp.file("Undefined.txt")
+        let existing = try temp.file("Taken.md")
         try Data("keep".utf8).write(to: existing)
-        let created = try NewFileService.createFile(in: temp.root)
-        #expect(created.lastPathComponent == "Undefined 2.txt")
-        #expect(try Data(contentsOf: existing) == Data("keep".utf8))
-    }
-
-    @Test func renameMovesTheFile() throws {
-        let temp = try TempFolder()
-        defer { temp.remove() }
-        let file = try NewFileService.createFile(in: temp.root)
-        let renamed = try NewFileService.rename(file, to: "Notes.md")
-        #expect(renamed.lastPathComponent == "Notes.md")
-        #expect(!FileManager.default.fileExists(atPath: file.path))
-        #expect(FileManager.default.fileExists(atPath: renamed.path))
-    }
-
-    @Test func renameRefusesAnExistingName() throws {
-        let temp = try TempFolder()
-        defer { temp.remove() }
-        _ = try temp.file("Taken.md")
-        let file = try NewFileService.createFile(in: temp.root)
         #expect(throws: NewFileName.ValidationError.exists) {
-            try NewFileService.rename(file, to: "Taken.md")
+            try NewFileService.createFile(named: "Taken.md", in: temp.root)
         }
-        #expect(FileManager.default.fileExists(atPath: file.path))
+        #expect(try Data(contentsOf: existing) == Data("keep".utf8))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: temp.root.path) == ["Taken.md"])
+    }
+
+    @Test func invalidNameDoesNotCreateAFile() throws {
+        let temp = try TempFolder()
+        defer { temp.remove() }
+        #expect(throws: NewFileName.ValidationError.empty) {
+            try NewFileService.createFile(named: "   ", in: temp.root)
+        }
+        #expect(throws: NewFileName.ValidationError.colon) {
+            try NewFileService.createFile(named: "a:b.txt", in: temp.root)
+        }
+        #expect(throws: NewFileName.ValidationError.slash) {
+            try NewFileService.createFile(named: "a/b.txt", in: temp.root)
+        }
+        #expect(try FileManager.default.contentsOfDirectory(atPath: temp.root.path).isEmpty)
     }
 }

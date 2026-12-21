@@ -22,4 +22,11 @@ struct TerminalIDTests {
         #expect(TerminalID.kitty.openMethod == .arguments(["--single-instance", "--instance-group", "1", "--directory"]))
         #expect(TerminalID.tabby.openMethod == .arguments(["--directory"]))
     }
+
+    @Test func aMenuTitleNamesItsTerminal() {
+        #expect(TerminalID(menuTitle: TerminalID.ghostty.displayName) == .ghostty)
+        #expect(TerminalID(menuTitle: TerminalID.kitty.displayName) == .kitty)
+        #expect(TerminalID(menuTitle: MenuEntry.action(.openTerminal).title) == nil)
+        #expect(TerminalID(menuTitle: "") == nil)
+    }
 }

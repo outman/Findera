@@ -88,4 +88,30 @@ struct MenuModelTests {
         #expect(MenuCommand(identifier: "openTerminal.bogus") == nil)
         #expect(MenuCommand(identifier: "") == nil)
     }
+
+    @Test func itemsForFinderSendTheirOwnActionAndHaveNoTarget() {
+        let entries: [MenuEntry] = [
+            .action(.newFile),
+            .submenu(key: "menu.openWithOther", fallback: "Open with Another Terminal", entries: [.terminal(.ghostty)]),
+            .separator,
+            .settings,
+        ]
+        var asked: [MenuCommand] = []
+        let menu = MenuEntryConverter.menu(from: entries) { command in
+            asked.append(command)
+            return #selector(MenuHost.clicked)
+        }
+        #expect(asked == [.action(.newFile, terminal: nil), .action(.openTerminal, terminal: .ghostty), .settings])
+        let commandItems = [menu.items[0], menu.items[3]] + (menu.items[1].submenu?.items ?? [])
+        #expect(commandItems.allSatisfy { $0.target == nil && $0.action == #selector(MenuHost.clicked) })
+    }
+
+    @Test func settingsTitleHasNoEllipsis() {
+        #expect(!MenuEntry.settings.title.hasSuffix("…"))
+        #expect(!MenuEntry.settings.title.hasSuffix("..."))
+    }
+}
+
+private final class MenuHost: NSObject {
+    @objc func clicked() {}
 }

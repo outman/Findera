@@ -16,7 +16,7 @@ nonisolated enum AppAction: String, CaseIterable, Codable, Sendable {
 
     var title: String {
         switch self {
-        case .newFile: L10n.text("action.newFile", "New File…")
+        case .newFile: L10n.text("action.newFile", "New File")
         case .copyPath: L10n.text("action.copyPath", "Copy Path")
         case .openTerminal: L10n.text("action.openTerminal", "Open Terminal")
         }

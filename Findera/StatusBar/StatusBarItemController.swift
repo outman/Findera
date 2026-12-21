@@ -39,11 +39,48 @@ final class StatusBarItemController: NSObject, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.items.forEach(menu.removeItem)
-        let built = MenuEntryConverter.menu(
-            from: MenuModel.entries(for: .statusBar, settings: settings.snapshot),
+        let registry = settings.registry
+        let items = MenuEntryConverter.items(
+            for: MenuModel.entries(for: .statusBar, settings: settings.snapshot),
             target: coordinator,
-            action: #selector(ActionCoordinator.performMenuCommand(_:))
+            action: #selector(ActionCoordinator.performMenuCommand(_:)),
+            iconFor: { Self.menuIcon(for: $0, registry: registry) }
         )
-        built.items.forEach(menu.addItem)
+        for item in items {
+            menu.addItem(item)
+        }
+    }
+
+    static func menuIcon(for entry: MenuEntry, registry: TerminalRegistry) -> NSImage? {
+        switch entry {
+        case .action(.newFile):
+            symbol("doc.badge.plus")
+        case .action(.copyPath):
+            symbol("clipboard")
+        case .action(.openTerminal):
+            symbol("terminal")
+        case .submenu:
+            symbol("arrow.up.forward.app")
+        case .terminal(let terminal):
+            terminalIcon(for: terminal, registry: registry) ?? symbol("terminal")
+        case .settings:
+            symbol("gearshape")
+        case .quit:
+            symbol("power")
+        case .separator:
+            nil
+        }
+    }
+
+    private static func symbol(_ name: String) -> NSImage? {
+        NSImage(systemSymbolName: name, accessibilityDescription: nil)
+    }
+
+    private static func terminalIcon(for terminal: TerminalID, registry: TerminalRegistry) -> NSImage? {
+        guard let url = registry.appURL(for: terminal) else { return nil }
+        let icon = (NSWorkspace.shared.icon(forFile: url.path).copy() as? NSImage)
+            ?? NSWorkspace.shared.icon(forFile: url.path)
+        icon.size = NSSize(width: 16, height: 16)
+        return icon
     }
 }

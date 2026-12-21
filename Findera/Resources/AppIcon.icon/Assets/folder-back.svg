@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="folderBackGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#48BAFF"/>
+      <stop offset="100%" stop-color="#176BE8"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#folderBackGrad)" d="M234 216 H392 C434 216 450 240 470 264 C486 284 502 294 532 294 H790 C830 294 862 326 862 366 V702 C862 748 824 786 778 786 H246 C200 786 162 748 162 702 V288 C162 248 194 216 234 216 Z"/>
+</svg>

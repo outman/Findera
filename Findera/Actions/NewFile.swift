@@ -38,8 +38,8 @@ nonisolated enum NewFileName {
         return name
     }
 
-    /// Returns the trimmed name. The current name is always accepted.
-    static func validate(_ proposed: String, current: String, in directory: URL) throws -> String {
+    /// Returns the trimmed name if it is valid and doesn't already exist in `directory`.
+    static func validate(_ proposed: String, in directory: URL) throws -> String {
         let name = proposed.trimmingCharacters(in: .whitespacesAndNewlines)
         if name.isEmpty {
             throw ValidationError.empty
@@ -50,30 +50,20 @@ nonisolated enum NewFileName {
         if name.contains("/") {
             throw ValidationError.slash
         }
-        if name != current, FileManager.default.fileExists(atPath: directory.appendingPathComponent(name).path) {
+        if FileManager.default.fileExists(atPath: directory.appendingPathComponent(name).path) {
             throw ValidationError.exists
         }
         return name
     }
 }
 
-/// Creates and renames the file.
+/// Creates new files.
 nonisolated enum NewFileService {
-    /// Creates an empty file with a unique default name.
-    static func createFile(in directory: URL) throws -> URL {
-        let url = directory.appendingPathComponent(NewFileName.uniqueName(in: directory))
+    /// Validates the name, then creates an empty file without overwriting an existing one.
+    static func createFile(named proposed: String, in directory: URL) throws -> URL {
+        let name = try NewFileName.validate(proposed, in: directory)
+        let url = directory.appendingPathComponent(name)
         try Data().write(to: url, options: [.withoutOverwriting])
         return url
-    }
-
-    /// Validates the name, then renames. Returns the renamed file.
-    static func rename(_ file: URL, to proposed: String) throws -> URL {
-        let name = try NewFileName.validate(proposed, current: file.lastPathComponent, in: file.deletingLastPathComponent())
-        let destination = file.deletingLastPathComponent().appendingPathComponent(name)
-        if FileManager.default.fileExists(atPath: destination.path) {
-            throw NewFileName.ValidationError.exists
-        }
-        try FileManager.default.moveItem(at: file, to: destination)
-        return destination
     }
 }

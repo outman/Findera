@@ -26,6 +26,14 @@ nonisolated enum TerminalID: String, CaseIterable, Codable, Hashable, Sendable {
         case arguments([String])
     }
 
+    /// The terminal whose menu item title this is, or nil for any other title.
+    /// Finder passes a clicked item back to a Sync extension as little more than its action and
+    /// title, so the title is what names the terminal under "Open with Another Terminal".
+    init?(menuTitle: String) {
+        guard let terminal = TerminalID.allCases.first(where: { $0.displayName == menuTitle }) else { return nil }
+        self = terminal
+    }
+
     var displayName: String {
         switch self {
         case .terminal: "Terminal"

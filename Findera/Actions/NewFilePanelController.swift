@@ -1,16 +1,16 @@
 //
-//  RenamePanelController.swift
+//  NewFilePanelController.swift
 //  Findera
 //
 
 import AppKit
 
-/// The floating panel that asks for a new file's name.
-final class RenamePanelController: NSObject, NSTextFieldDelegate {
+/// The floating panel that asks for a new file's name before creating it.
+final class NewFilePanelController: NSObject, NSTextFieldDelegate {
     /// nil when cancelled, otherwise the confirmed name.
     typealias Completion = @MainActor (String?) -> Void
 
-    private let panel = RenamePanel(
+    private let panel = NewFilePanel(
         contentRect: NSRect(x: 0, y: 0, width: 280, height: 136),
         styleMask: [.borderless],
         backing: .buffered,
@@ -18,7 +18,7 @@ final class RenamePanelController: NSObject, NSTextFieldDelegate {
     )
     private let input = NSTextField()
     private let errorLabel = NSTextField(labelWithString: "")
-    private var file: URL?
+    private var directory: URL?
     private var completion: Completion?
 
     override init() {
@@ -26,10 +26,10 @@ final class RenamePanelController: NSObject, NSTextFieldDelegate {
         buildViews()
     }
 
-    func prompt(for file: URL, completion: @escaping Completion) {
-        self.file = file
+    func prompt(in directory: URL, suggestedName: String, completion: @escaping Completion) {
+        self.directory = directory
         self.completion = completion
-        input.stringValue = file.lastPathComponent
+        input.stringValue = suggestedName
         errorLabel.stringValue = ""
         placeNearTop()
         panel.makeKeyAndOrderFront(nil)
@@ -49,7 +49,7 @@ final class RenamePanelController: NSObject, NSTextFieldDelegate {
         panel.isMovableByWindowBackground = false
 
         let content = NSView()
-        let title = NSTextField(labelWithString: L10n.text("rename.title", "New file name"))
+        let title = NSTextField(labelWithString: L10n.text("newFile.title", "New file name"))
         input.bezelStyle = .roundedBezel
         input.delegate = self
         input.cell?.usesSingleLineMode = true
@@ -57,9 +57,9 @@ final class RenamePanelController: NSObject, NSTextFieldDelegate {
         errorLabel.textColor = .systemRed
         errorLabel.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
         errorLabel.stringValue = " "
-        let cancel = NSButton(title: L10n.text("rename.cancel", "Cancel"), target: self, action: #selector(cancelClicked))
+        let cancel = NSButton(title: L10n.text("newFile.cancel", "Cancel"), target: self, action: #selector(cancelClicked))
         cancel.keyEquivalent = "\u{1b}"
-        let confirm = NSButton(title: L10n.text("rename.confirm", "Rename"), target: self, action: #selector(confirmClicked))
+        let confirm = NSButton(title: L10n.text("newFile.confirm", "Create"), target: self, action: #selector(confirmClicked))
         confirm.keyEquivalent = "\r"
 
         for view in [title, input, errorLabel, cancel, confirm] as [NSView] {
@@ -107,17 +107,18 @@ final class RenamePanelController: NSObject, NSTextFieldDelegate {
     }
 
     private func selectBaseName() {
-        guard panel.makeFirstResponder(input), let fileName = file?.lastPathComponent else { return }
+        guard panel.makeFirstResponder(input) else { return }
+        let fileName = input.stringValue
         // Selects "Notes" in "Notes.txt". A hidden file such as ".gitignore" selects the whole name.
         let base = (fileName as NSString).deletingPathExtension
-        let length = base.isEmpty ? fileName.count : base.count
-        (input.currentEditor() as? NSTextView)?.selectedRange = NSRange(location: 0, length: length)
+        let selected = base.isEmpty ? fileName : base
+        (input.currentEditor() as? NSTextView)?.selectedRange = NSRange(location: 0, length: (selected as NSString).length)
     }
 
     @objc private func confirmClicked() {
-        guard let file else { return }
+        guard let directory else { return }
         do {
-            let name = try NewFileName.validate(input.stringValue, current: file.lastPathComponent, in: file.deletingLastPathComponent())
+            let name = try NewFileName.validate(input.stringValue, in: directory)
             close(name)
         } catch {
             errorLabel.stringValue = error.localizedDescription
@@ -133,8 +134,12 @@ final class RenamePanelController: NSObject, NSTextFieldDelegate {
         panel.orderOut(nil)
         let completion = self.completion
         self.completion = nil
-        self.file = nil
+        self.directory = nil
         completion?(name)
+    }
+
+    func controlTextDidChange(_ obj: Notification) {
+        errorLabel.stringValue = ""
     }
 
     // Return and Escape in the text field confirm and cancel.
@@ -153,6 +158,6 @@ final class RenamePanelController: NSObject, NSTextFieldDelegate {
 }
 
 /// A borderless panel that still accepts typing.
-private final class RenamePanel: NSPanel {
+private final class NewFilePanel: NSPanel {
     override var canBecomeKey: Bool { true }
 }

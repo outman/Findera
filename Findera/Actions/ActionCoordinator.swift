@@ -11,7 +11,7 @@ final class ActionCoordinator: NSObject {
     private let log = Logger(subsystem: "cn.basecrypto.Findera", category: "app")
     private let settings: AppSettings
     private let finderQuery: FinderScriptQuery
-    private let renamePanel = RenamePanelController()
+    private let newFilePanel = NewFilePanelController()
 
     init(settings: AppSettings = .shared, finderQuery: FinderScriptQuery = FinderScriptQuery()) {
         self.settings = settings
@@ -62,13 +62,9 @@ final class ActionCoordinator: NSObject {
                 present(.targetNotFound)
                 return
             }
-            do {
-                let file = try NewFileService.createFile(in: directory)
-                renamePanel.prompt(for: file) { [weak self] name in
-                    self?.finishNewFile(file, name: name)
-                }
-            } catch {
-                present(.createFile(error.localizedDescription))
+            let suggestedName = NewFileName.uniqueName(in: directory)
+            newFilePanel.prompt(in: directory, suggestedName: suggestedName) { [weak self] name in
+                self?.finishNewFile(in: directory, name: name)
             }
         case .copyPath:
             let paths = TargetResolver.paths(for: context)
@@ -101,19 +97,21 @@ final class ActionCoordinator: NSObject {
         }
     }
 
-    private func finishNewFile(_ file: URL, name: String?) {
-        if let name, name != file.lastPathComponent {
-            do {
-                _ = try NewFileService.rename(file, to: name)
-            } catch {
-                present(.renameFile(error.localizedDescription))
-            }
+    private func finishNewFile(in directory: URL, name: String?) {
+        guard let name else {
+            resignFocus()
+            return
         }
-        NSWorkspace.shared.activateFileViewerSelecting([file])
+        do {
+            let file = try NewFileService.createFile(named: name, in: directory)
+            NSWorkspace.shared.activateFileViewerSelecting([file])
+        } catch {
+            present(.createFile(error.localizedDescription))
+        }
     }
 
     /// Opening the URL can bring the app to the front although it has no window, so give the
-    /// focus back once the toast is gone.
+    /// focus back once the toast is gone or the new-file panel is cancelled.
     private func resignFocus() {
         guard NSApp.isActive else { return }
         let hasVisibleWindows = NSApp.windows.contains { $0.isVisible && !($0 is ToastPanel) }

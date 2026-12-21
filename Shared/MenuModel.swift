@@ -26,15 +26,27 @@ nonisolated indirect enum MenuEntry: Equatable {
         case .action(let action): action.title
         case .terminal(let terminal): terminal.displayName
         case .submenu(let key, let fallback, _): L10n.text(key, fallback)
-        case .settings: L10n.text("menu.settings", "Settings…")
+        case .settings: L10n.text("menu.settings", "Settings")
         case .quit: L10n.text("menu.quit", "Quit Findera")
         case .separator: ""
         }
     }
+
+    /// The command behind the entries that are commands, nil for the others.
+    var command: MenuCommand? {
+        switch self {
+        case .action(let action): .action(action, terminal: nil)
+        case .terminal(let terminal): .action(.openTerminal, terminal: terminal)
+        case .settings: .settings
+        case .submenu, .separator, .quit: nil
+        }
+    }
 }
 
-/// What a menu item asks for when clicked. It travels on the item's identifier,
-/// because Finder sends the click back to the extension's principal object.
+/// What a menu item asks for when clicked.
+/// Inside the app it travels on the item's identifier. Finder passes a click back to a Sync
+/// extension as the item's action alone, so a menu for the extension gives each command an
+/// action of its own.
 nonisolated enum MenuCommand: Equatable {
     case settings
     case action(AppAction, terminal: TerminalID?)

@@ -24,13 +24,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "New File…"
+            "value" : "New File"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新建文件…"
+            "value" : "新建文件"
           }
         }
       }
@@ -222,23 +222,6 @@
         }
       }
     },
-    "error.renameFile" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Can't rename the file: %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法重命名文件：%@"
-          }
-        }
-      }
-    },
     "error.targetNotFound" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -330,18 +313,18 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Settings…"
+            "value" : "Settings"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "设置…"
+            "value" : "设置"
           }
         }
       }
     },
-    "rename.cancel" : {
+    "newFile.cancel" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
@@ -358,24 +341,24 @@
         }
       }
     },
-    "rename.confirm" : {
+    "newFile.confirm" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rename"
+            "value" : "Create"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "改名"
+            "value" : "创建"
           }
         }
       }
     },
-    "rename.title" : {
+    "newFile.title" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {

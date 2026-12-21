@@ -68,33 +68,63 @@ final class FinderSync: FIFinderSync {
         }
 
         let context = currentContext()
-        return MenuEntryConverter.menu(
-            from: MenuModel.entries(
-                for: placement,
-                settings: SharedSettings.read(from: AppGroup.defaults),
-                availability: .init(
-                    directory: TargetResolver.directory(for: context) != nil,
-                    paths: !TargetResolver.paths(for: context).isEmpty
-                )
-            ),
-            target: self,
-            action: #selector(performMenuCommand(_:))
+        let entries = MenuModel.entries(
+            for: placement,
+            settings: SharedSettings.read(from: AppGroup.defaults),
+            availability: .init(
+                directory: TargetResolver.directory(for: context) != nil,
+                paths: !TargetResolver.paths(for: context).isEmpty
+            )
         )
+        return MenuEntryConverter.menu(from: entries) { command in
+            self.action(for: command)
+        }
     }
 
-    @objc private func performMenuCommand(_ sender: NSMenuItem) {
-        guard let command = MenuCommand(menuItem: sender) else { return }
+    /// Finder passes a click back as the item's action alone, delivered to this object, as in
+    /// Apple's template. So each command has an action of its own, and the items have no target.
+    private func action(for command: MenuCommand) -> Selector {
         switch command {
         case .settings:
-            dispatcher.dispatch(ActionRequestCodec.settingsURL)
-        case .action(let action, let terminal):
-            let request = ActionRequest(action: action, context: currentContext(), terminal: terminal)
-            guard let url = ActionRequestCodec.url(for: request) else {
-                log.error("The request is too large to send.")
-                return
+            #selector(settingsClicked)
+        case .action(let function, _):
+            switch function {
+            case .newFile: #selector(newFileClicked)
+            case .copyPath: #selector(copyPathClicked)
+            case .openTerminal: #selector(openTerminalClicked(_:))
             }
-            dispatcher.dispatch(url)
         }
+    }
+
+    // MARK: - Menu actions
+
+    // Not private: Finder reaches them through their actions.
+    @objc func settingsClicked() {
+        log.info("Menu command: settings")
+        dispatcher.dispatch(ActionRequestCodec.settingsURL)
+    }
+
+    @objc func newFileClicked() {
+        send(.newFile, terminal: nil)
+    }
+
+    @objc func copyPathClicked() {
+        send(.copyPath, terminal: nil)
+    }
+
+    /// Also the items under "Open with Another Terminal", which are titled after their terminal.
+    @objc func openTerminalClicked(_ sender: Any?) {
+        send(.openTerminal, terminal: (sender as? NSMenuItem).flatMap { TerminalID(menuTitle: $0.title) })
+    }
+
+    private func send(_ action: AppAction, terminal: TerminalID?) {
+        log.info("Menu command: \(action.rawValue, privacy: .public) terminal=\(terminal?.rawValue ?? "default", privacy: .public)")
+        let request = ActionRequest(action: action, context: currentContext(), terminal: terminal)
+        guard let url = ActionRequestCodec.url(for: request) else {
+            log.error("The request is too large to send.")
+            return
+        }
+        dispatcher.dispatch(url)
     }
 
     private func currentContext() -> FinderContext {

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="promptGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E6F4FF"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#promptGrad)" d="M360.2 483.4 L468.2 564.4 A27 27 0 0 1 468.2 607.6 L360.2 688.6 A27 27 0 1 1 327.8 645.4 L399 592 Q407 586 399 580 L327.8 526.6 A27 27 0 1 1 360.2 483.4 Z"/>
+  <rect x="522" y="640" width="184" height="54" rx="27" ry="27" fill="url(#promptGrad)"/>
+</svg>

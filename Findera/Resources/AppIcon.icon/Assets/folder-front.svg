@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="folderFrontGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#76D6FF"/>
+      <stop offset="45%" stop-color="#35A2FF"/>
+      <stop offset="100%" stop-color="#166AEF"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#folderFrontGrad)" d="M222 382 H802 C835 382 862 409 862 442 V702 C862 748 824 786 778 786 H246 C200 786 162 748 162 702 V442 C162 409 189 382 222 382 Z"/>
+</svg>
