@@ -10,13 +10,23 @@ import OSLog
 final class ActionCoordinator: NSObject {
     private let log = Logger(subsystem: "cn.basecrypto.Findera", category: "app")
     private let settings: AppSettings
-    private let finderQuery: FinderScriptQuery
-    private let newFilePanel = NewFilePanelController()
+    private let presenter: any ActionPresenting
+    private let copyToPasteboard: @MainActor (String) -> Bool
 
-    init(settings: AppSettings = .shared, finderQuery: FinderScriptQuery = FinderScriptQuery()) {
+    init(
+        settings: AppSettings = .shared,
+        presenter: (any ActionPresenting)? = nil,
+        copyToPasteboard: @escaping @MainActor (String) -> Bool = { CopyPath.copy($0) }
+    ) {
         self.settings = settings
-        self.finderQuery = finderQuery
+        self.presenter = presenter ?? ActionPresenter()
+        self.copyToPasteboard = copyToPasteboard
         super.init()
+    }
+
+    func showSettings() {
+        presenter.dismissToast()
+        presenter.showSettings()
     }
 
     /// Handles a findera:// URL sent by the extension.
@@ -26,7 +36,7 @@ final class ActionCoordinator: NSObject {
         do {
             switch try ActionRequestCodec.command(from: url) {
             case .showSettings:
-                SettingsWindow.show()
+                showSettings()
             case .perform(let request):
                 perform(request.action, terminal: request.terminal, context: request.context)
             }
@@ -39,12 +49,12 @@ final class ActionCoordinator: NSObject {
         guard let command = MenuCommand(menuItem: sender) else { return }
         switch command {
         case .settings:
-            SettingsWindow.show()
+            showSettings()
         case .action(let action, let terminal):
             // The menu bar menu has no Finder context yet, so read it first.
             settings.refreshTerminals()
             do {
-                perform(action, terminal: terminal, context: try finderQuery.context())
+                perform(action, terminal: terminal, context: try FinderScriptQuery().context())
             } catch let error as ActionError {
                 present(error)
             } catch {
@@ -54,16 +64,15 @@ final class ActionCoordinator: NSObject {
     }
 
     func perform(_ action: AppAction, terminal: TerminalID?, context: FinderContext) {
+        presenter.dismissToast()
         switch action {
         case .newFile:
-            // Only this function takes keyboard input.
-            AppActivation.bringToFront()
             guard let directory = TargetResolver.directory(for: context) else {
                 present(.targetNotFound)
                 return
             }
             let suggestedName = NewFileName.uniqueName(in: directory)
-            newFilePanel.prompt(in: directory, suggestedName: suggestedName) { [weak self] name in
+            presenter.prompt(in: directory, suggestedName: suggestedName) { [weak self] name in
                 self?.finishNewFile(in: directory, name: name)
             }
         case .copyPath:
@@ -72,13 +81,11 @@ final class ActionCoordinator: NSObject {
                 present(.targetNotFound)
                 return
             }
-            CopyPath.copy(CopyPath.text(for: paths))
-            let text = paths.count == 1
-                ? L10n.text("toast.copied.one", "Path copied")
-                : L10n.format("toast.copied.many", "%lld paths copied", paths.count)
-            ToastController.shared.show(text) { [weak self] in
-                self?.resignFocus()
+            guard copyToPasteboard(CopyPath.text(for: paths)) else {
+                present(.copyPath)
+                return
             }
+            presenter.resignFocus()
         case .openTerminal:
             guard let directory = TargetResolver.directory(for: context) else {
                 present(.targetNotFound)
@@ -99,7 +106,7 @@ final class ActionCoordinator: NSObject {
 
     private func finishNewFile(in directory: URL, name: String?) {
         guard let name else {
-            resignFocus()
+            presenter.resignFocus()
             return
         }
         do {
@@ -110,27 +117,13 @@ final class ActionCoordinator: NSObject {
         }
     }
 
-    /// Opening the URL can bring the app to the front although it has no window, so give the
-    /// focus back once the toast is gone or the new-file panel is cancelled.
-    private func resignFocus() {
-        guard NSApp.isActive else { return }
-        let hasVisibleWindows = NSApp.windows.contains { $0.isVisible && !($0 is ToastPanel) }
-        if !hasVisibleWindows {
-            NSApp.hide(nil)
-        }
-    }
-
-    private func present(_ error: ActionError) {
-        AppActivation.bringToFront()
-        let alert = NSAlert()
-        alert.messageText = L10n.text("alert.failed", "The action failed")
-        alert.informativeText = error.errorDescription ?? ""
+    func present(_ error: ActionError) {
+        let onDismiss: @MainActor () -> Void = { [weak self] in self?.presenter.resignFocus() }
         if error == .automationDenied {
-            alert.addButton(withTitle: L10n.text("settings.openSystemSettings", "Open System Settings"))
-        }
-        alert.addButton(withTitle: L10n.text("alert.ok", "OK"))
-        if alert.runModal() == .alertFirstButtonReturn, error == .automationDenied {
-            AutomationPermission.showSettings()
+            presenter.dismissToast()
+            presenter.showAutomationAlert(onDismiss: onDismiss)
+        } else {
+            presenter.showToast(error.localizedDescription, onDismiss: onDismiss)
         }
     }
 }

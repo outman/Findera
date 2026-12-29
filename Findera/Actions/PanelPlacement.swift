@@ -23,7 +23,7 @@ enum PanelPlacement {
 
     /// Returns the origin for a panel of `panelSize`, centered over the active Finder window
     /// or over the center of the pointer's screen if no Finder window is visible.
-    static func origin(for panelSize: NSSize) -> NSPoint {
+    static func origin(for panelSize: NSSize, avoiding obstacle: NSRect? = nil) -> NSPoint {
         let screens = NSScreen.screens.map { ScreenInfo(frame: $0.frame, visibleFrame: $0.visibleFrame) }
         let mainScreen = NSScreen.main.map { ScreenInfo(frame: $0.frame, visibleFrame: $0.visibleFrame) }
         let primaryHeight = screens.first { $0.frame.origin == .zero }?.frame.height
@@ -35,7 +35,8 @@ enum PanelPlacement {
             finderWindows: finderWindows,
             screens: screens,
             mainScreen: mainScreen,
-            mouseLocation: NSEvent.mouseLocation
+            mouseLocation: NSEvent.mouseLocation,
+            avoiding: obstacle
         )
     }
 
@@ -57,7 +58,8 @@ enum PanelPlacement {
         finderWindows: [NSRect],
         screens: [ScreenInfo],
         mainScreen: ScreenInfo?,
-        mouseLocation: NSPoint
+        mouseLocation: NSPoint,
+        avoiding obstacle: NSRect? = nil
     ) -> NSPoint {
         let pointerScreen = screens.first { $0.frame.contains(mouseLocation) }
             ?? mainScreen
@@ -84,7 +86,15 @@ enum PanelPlacement {
             x: anchorRect.midX - panelSize.width / 2,
             y: anchorRect.midY - panelSize.height / 2
         )
-        return clamp(centered, size: panelSize, to: clampScreen.visibleFrame)
+        let visible = clampScreen.visibleFrame
+        var origin = clamp(centered, size: panelSize, to: visible)
+        // A terminal launch may fail after the new-file prompt is already open.
+        if let obstacle, obstacle.intersects(NSRect(origin: origin, size: panelSize)) {
+            let below = obstacle.minY - screenMargin - panelSize.height
+            origin.y = below >= visible.minY + screenMargin ? below : obstacle.maxY + screenMargin
+            return clamp(origin, size: panelSize, to: visible)
+        }
+        return origin
     }
 
     /// Picks the best Finder window from a front-to-back list:

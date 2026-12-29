@@ -103,6 +103,23 @@
         }
       }
     },
+    "error.copyPath" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can't copy the path."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法拷贝路径。"
+          }
+        }
+      }
+    },
     "error.createFile" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -851,36 +868,19 @@
         }
       }
     },
-    "toast.copied.many" : {
-      "extractionState" : "stale",
+    "toast.details" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld paths copied"
+            "value" : "Details…"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已拷贝 %lld 个路径"
-          }
-        }
-      }
-    },
-    "toast.copied.one" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Path copied"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已拷贝路径"
+            "value" : "查看详情…"
           }
         }
       }

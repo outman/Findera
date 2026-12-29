@@ -21,6 +21,8 @@ final class NewFilePanelController: NSObject, NSTextFieldDelegate {
     private var directory: URL?
     private var completion: Completion?
 
+    var visibleFrame: NSRect? { panel.isVisible ? panel.frame : nil }
+
     override init() {
         super.init()
         buildViews()

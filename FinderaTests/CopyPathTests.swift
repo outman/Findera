@@ -31,7 +31,8 @@ struct CopyPathTests {
         let pasteboard = NSPasteboard.withUniqueName()
         defer { pasteboard.releaseGlobally() }
         pasteboard.setString("old", forType: .string)
-        CopyPath.copy("/tmp/a.txt\n/tmp/b.txt", to: pasteboard)
+        let copied = CopyPath.copy("/tmp/a.txt\n/tmp/b.txt", to: pasteboard)
+        #expect(copied)
         #expect(pasteboard.string(forType: .string) == "/tmp/a.txt\n/tmp/b.txt")
         #expect(pasteboard.types?.filter { $0 == .string }.count == 1)
     }

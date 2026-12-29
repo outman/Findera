@@ -11,7 +11,7 @@ import Testing
 struct StatusBarItemTests {
     @Test func menuNeedsUpdateRebuildsTheMenuInPlace() {
         let settings = AppSettings(defaults: makeDefaults(), sharedDefaults: nil, registry: TerminalRegistry(appURLs: [:]))
-        let coordinator = ActionCoordinator(settings: settings, finderQuery: FinderScriptQuery())
+        let coordinator = ActionCoordinator(settings: settings)
         let controller = StatusBarItemController(settings: settings, coordinator: coordinator)
         let menu = NSMenu(title: "")
         menu.delegate = controller
@@ -37,7 +37,7 @@ struct StatusBarItemTests {
             .iterm2: URL(fileURLWithPath: "/Applications/iTerm.app"),
         ])
         let settings = AppSettings(defaults: makeDefaults(), sharedDefaults: nil, registry: registry)
-        let coordinator = ActionCoordinator(settings: settings, finderQuery: FinderScriptQuery())
+        let coordinator = ActionCoordinator(settings: settings)
         let controller = StatusBarItemController(settings: settings, coordinator: coordinator)
         let menu = NSMenu(title: "")
         menu.delegate = controller

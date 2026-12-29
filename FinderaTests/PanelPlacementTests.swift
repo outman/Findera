@@ -14,6 +14,20 @@ struct PanelPlacementTests {
         visibleFrame: NSRect(x: 0, y: 40, width: 2560, height: 1370)
     )
 
+    @Test func lateErrorAvoidsNewFilePanelEvenNearScreenEdge() {
+        let size = NSSize(width: 480, height: 72)
+        for y: CGFloat in [52, 620, 1262] {
+            let prompt = NSRect(x: 1100, y: y, width: 280, height: 136)
+            let origin = PanelPlacement.origin(
+                for: size, finderWindows: [prompt], screens: [primary], mainScreen: primary,
+                mouseLocation: NSPoint(x: prompt.midX, y: prompt.midY), avoiding: prompt
+            )
+            let toast = NSRect(origin: origin, size: size)
+            #expect(!toast.intersects(prompt))
+            #expect(primary.visibleFrame.contains(toast))
+        }
+    }
+
     @Test func quartzRectConvertsToAppKitOnPrimaryAndSecondaryScreens() {
         let onPrimary = PanelPlacement.appKitRect(
             fromQuartz: CGRect(x: 410, y: 378, width: 1302, height: 696),
