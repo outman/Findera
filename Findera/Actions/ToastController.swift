@@ -5,7 +5,7 @@
 
 import AppKit
 
-/// A short message near the top of the screen. It never takes keyboard focus.
+/// A short message centered over the active Finder window (or screen). It never takes keyboard focus.
 final class ToastController {
     static let shared = ToastController()
 
@@ -68,11 +68,7 @@ final class ToastController {
         label.stringValue = text
         self.onDismiss = onDismiss
         panel.setContentSize(NSSize(width: max(label.intrinsicContentSize.width + 48, 120), height: 44))
-
-        let mouse = NSEvent.mouseLocation
-        let screen = NSScreen.screens.first { $0.frame.contains(mouse) } ?? NSScreen.main
-        let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
-        panel.setFrameOrigin(NSPoint(x: visible.midX - panel.frame.width / 2, y: visible.maxY - panel.frame.height - 12))
+        panel.setFrameOrigin(PanelPlacement.origin(for: panel.frame.size))
         panel.orderFrontRegardless()
 
         dismissTask?.cancel()

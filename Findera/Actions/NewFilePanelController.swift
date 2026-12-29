@@ -31,7 +31,7 @@ final class NewFilePanelController: NSObject, NSTextFieldDelegate {
         self.completion = completion
         input.stringValue = suggestedName
         errorLabel.stringValue = ""
-        placeNearTop()
+        placeCentered()
         panel.makeKeyAndOrderFront(nil)
         selectBaseName()
     }
@@ -98,12 +98,9 @@ final class NewFilePanelController: NSObject, NSTextFieldDelegate {
         }
     }
 
-    /// Top center of the screen the pointer is on, under the menu bar.
-    private func placeNearTop() {
-        let mouse = NSEvent.mouseLocation
-        let screen = NSScreen.screens.first { $0.frame.contains(mouse) } ?? NSScreen.main
-        let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
-        panel.setFrameOrigin(NSPoint(x: visible.midX - panel.frame.width / 2, y: visible.maxY - panel.frame.height - 12))
+    /// Centers the panel over the active Finder window, or over the screen if none is visible.
+    private func placeCentered() {
+        panel.setFrameOrigin(PanelPlacement.origin(for: panel.frame.size))
     }
 
     private func selectBaseName() {
