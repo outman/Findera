@@ -8,7 +8,16 @@
     "development": "en",
     "supported": [
       "Base",
+      "de",
+      "es",
+      "fr",
+      "it",
+      "ja",
+      "ko",
+      "pt-BR",
+      "ru",
       "zh-Hans",
+      "zh-Hant",
     ],
   },
   "files": [
@@ -91,7 +100,7 @@
         "INFOPLIST_KEY_CFBundleDisplayName": "Findera",
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.utilities",
         "INFOPLIST_KEY_LSUIElement": "YES",
-        "INFOPLIST_KEY_NSAppleEventsUsageDescription": "Findera controls Finder to read the selected items and the front window.",
+        "INFOPLIST_KEY_NSAppleEventsUsageDescription": "For menu bar actions, Findera controls Finder to read the selected items and the front window's folder.",
         "INFOPLIST_KEY_NSHumanReadableCopyright": "",
         "LD_RUNPATH_SEARCH_PATHS": [
           "$(inherited)",

@@ -3,25 +3,42 @@
 //  Findera
 //
 
+import AppKit
 import SwiftUI
 
 struct SettingsView: View {
     @Bindable var settings: AppSettings
 
+    private let generalTitle = L10n.text("settings.tab.general", "General")
+    private let toolbarTitle = L10n.text("settings.tab.toolbar", "Toolbar")
+    private let contextMenuTitle = L10n.text("settings.tab.contextMenu", "Context Menu")
+    private let terminalsTitle = L10n.text("settings.tab.terminals", "Terminals")
+    private let permissionsTitle = L10n.text("settings.tab.permissions", "Permissions")
+
+    // The title bar uses equal-width segments. Size all five for the longest translation.
+    private var windowWidth: CGFloat {
+        let titles = [generalTitle, toolbarTitle, contextMenuTitle, terminalsTitle, permissionsTitle]
+        let font = NSFont.systemFont(ofSize: NSFont.systemFontSize, weight: .medium)
+        let widest = titles.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        let tabWidth = ceil(widest) + 20
+        let windowControlsAndMargins: CGFloat = 120
+        return max(480, tabWidth * CGFloat(titles.count) + windowControlsAndMargins)
+    }
+
     var body: some View {
         TabView {
             GeneralSettingsView(settings: settings)
-                .tabItem { Label(L10n.text("settings.tab.general", "General"), systemImage: "gearshape") }
+                .tabItem { Label(generalTitle, systemImage: "gearshape") }
             ToolbarSettingsView()
-                .tabItem { Label(L10n.text("settings.tab.toolbar", "Toolbar"), systemImage: "macwindow") }
+                .tabItem { Label(toolbarTitle, systemImage: "macwindow") }
             ContextMenuSettingsView(settings: settings)
-                .tabItem { Label(L10n.text("settings.tab.contextMenu", "Context Menu"), systemImage: "contextualmenu.and.cursorarrow") }
+                .tabItem { Label(contextMenuTitle, systemImage: "contextualmenu.and.cursorarrow") }
             TerminalSettingsView(settings: settings)
-                .tabItem { Label(L10n.text("settings.tab.terminals", "Terminals"), systemImage: "terminal") }
+                .tabItem { Label(terminalsTitle, systemImage: "terminal") }
             PermissionSettingsView()
-                .tabItem { Label(L10n.text("settings.tab.permissions", "Permissions"), systemImage: "lock.shield") }
+                .tabItem { Label(permissionsTitle, systemImage: "lock.shield") }
         }
-        .frame(width: 480)
+        .frame(width: windowWidth)
     }
 }
 

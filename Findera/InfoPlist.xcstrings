@@ -1,0 +1,77 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSAppleEventsUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Aktionen über die Menüleiste steuert Findera den Finder, um die ausgewählten Objekte und den Ordner im vordersten Fenster zu ermitteln."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For menu bar actions, Findera controls Finder to read the selected items and the front window's folder."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para ejecutar acciones desde la barra de menús, Findera necesita controlar el Finder y leer los ítems seleccionados y la carpeta de la ventana activa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour les actions depuis la barre des menus, Findera contrôle le Finder afin de lire les éléments sélectionnés et le dossier de la fenêtre au premier plan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per le azioni nella barra dei menu, Findera deve controllare il Finder per leggere gli elementi selezionati e la cartella della finestra in primo piano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニューバーから操作する際、選択中の項目と最前面のウインドウのフォルダを取得するために、Findera が Finder を制御します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메뉴 막대에서 작업할 때 선택한 항목과 맨 앞 윈도우의 폴더를 읽으려면 Findera에 Finder 제어 권한이 필요합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para executar ações na barra de menus, o Findera precisa controlar o Finder para ler os itens selecionados e a pasta da janela em primeiro plano."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для действий из строки меню Findera требуется управлять Finder, чтобы получить список выделенных объектов и папку активного окна."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从菜单栏执行操作时，Findera 需要控制 Finder，以读取所选项目和当前窗口所在的文件夹。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從選單列執行操作時，Findera 需要控制 Finder，以讀取所選項目和最前方視窗的檔案夾。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
