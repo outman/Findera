@@ -10,7 +10,7 @@ jobs:
     permissions:
       contents: write
     runs-on: xcode-27
-    environment: APPLE_CERTIFICATE
+    environment: apple
 
     steps:
       - name: Checkout repository
@@ -22,6 +22,10 @@ jobs:
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
         run: |
           set -euo pipefail
+          if [ -z "$APPLE_CERTIFICATE" ] || [ -z "$APPLE_CERTIFICATE_PASSWORD" ]; then
+            echo "Error: APPLE_CERTIFICATE or APPLE_CERTIFICATE_PASSWORD secret is empty." >&2
+            exit 1
+          fi
           CERTIFICATE_PATH="$RUNNER_TEMP/build_certificate.p12"
           KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
           KEYCHAIN_PASSWORD=$(openssl rand -hex 16)
